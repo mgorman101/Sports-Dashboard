@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
-  --f1-red:#E10600; --nhl-blue:#0052A5; --nfl-blue:#013369; --nfl-red:#D50A0A;
+  --f1-red:#E10600; --nhl-blue:#0052A5; --nfl-blue:#013369; --nfl-red:#D50A0A; --ski-blue:#0b7fab;
   --bg:#0e0e0f; --surface:#1a1a1c; --surface2:#242426; --border:rgba(255,255,255,0.08);
   --text:#f0f0f0; --muted:#888; --faint:#555;
   --font-d:'Bebas Neue',sans-serif; --font-b:'DM Sans',sans-serif; --font-m:'DM Mono',monospace;
@@ -30,11 +30,12 @@ html,body{background:var(--bg);color:var(--text);font-family:var(--font-b);min-h
 .last-updated{font-family:var(--font-m);font-size:10px;color:var(--faint)}
 .tabs{display:flex;padding:0 20px;border-bottom:1px solid var(--border);margin-bottom:20px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:1;min-width:60px;padding:12px 0;text-align:center;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:color .2s,border-color .2s;letter-spacing:.03em;user-select:none;white-space:nowrap}
+.tab{flex:1;min-width:44px;padding:12px 0;text-align:center;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:color .2s,border-color .2s;letter-spacing:.03em;user-select:none;white-space:nowrap}
 .tab.active[data-tab="f1"]{color:var(--f1-red);border-bottom-color:var(--f1-red)}
 .tab.active[data-tab="nhl"]{color:#4a9eff;border-bottom-color:#4a9eff}
 .tab.active[data-tab="news"]{color:#fff;border-bottom-color:#fff}
 .tab.active[data-tab="nfl"]{color:#5b8fff;border-bottom-color:#5b8fff}
+.tab.active[data-tab="ski"]{color:#6fd3f5;border-bottom-color:#6fd3f5}
 .panel{display:none;padding:0 16px;flex-direction:column;gap:16px}
 .panel.active{display:flex}
 .section-label{font-family:var(--font-m);font-size:10px;font-weight:500;color:var(--faint);text-transform:uppercase;letter-spacing:.12em;padding:0 4px;margin-bottom:-8px}
@@ -253,6 +254,38 @@ html,body{background:var(--bg);color:var(--text);font-family:var(--font-b);min-h
 .detail-stat-label{font-size:10px;color:var(--faint);text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
 .detail-loading{display:flex;align-items:center;justify-content:center;height:80px;gap:10px;color:var(--faint);font-family:var(--font-m);font-size:12px}
 .detail-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;margin-bottom:16px}
+
+/* ── Season schedules (F1 2027 + Ski) ── */
+.acc-head{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;cursor:pointer;color:var(--text);font-family:var(--font-b);text-align:left}
+.acc-head .yesterday-chevron{display:inline-block}
+.acc-head[aria-expanded="true"] .yesterday-chevron{transform:rotate(90deg)}
+.acc-body{display:none}
+.acc-head[aria-expanded="true"]+.acc-body{display:block}
+.sch-row{display:flex;gap:12px;padding:12px 14px;border-bottom:1px solid var(--border)}
+.sch-row:last-child{border-bottom:none}
+.sch-row.next{background:rgba(255,255,255,.045)}
+.sch-row.done{opacity:.45}
+.sch-date{width:38px;flex-shrink:0;text-align:center}
+.sch-day{font-family:var(--font-d);font-size:24px;line-height:1}
+.sch-mon{font-family:var(--font-m);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.sch-main{flex:1;min-width:0}
+.sch-title{font-size:14px;font-weight:500;line-height:1.35}
+.sch-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.sch-time{font-family:var(--font-m);font-size:11px;color:var(--text);margin-top:4px;line-height:1.6}
+.sch-watch{font-size:11px;color:var(--faint);margin-top:2px}
+.sch-tag{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:4px;margin-left:6px;vertical-align:1px;background:var(--surface2);color:var(--muted)}
+.sch-tag.sprint{background:rgba(255,180,0,.12);color:#ffb347}
+.sch-tag.worlds{background:rgba(212,160,23,.18);color:#e8bc3c}
+.tag-A{background:rgba(111,211,245,.15);color:#6fd3f5}
+.tag-X{background:rgba(110,220,140,.14);color:#7fdc98}
+.tag-J{background:rgba(190,150,255,.16);color:#c3a4ff}
+.tag-N{background:rgba(255,150,120,.15);color:#ffa58a}
+.ski-filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.ski-filters::-webkit-scrollbar{display:none}
+.ski-filter{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);color:var(--muted);background:var(--surface);white-space:nowrap;font-family:var(--font-b)}
+.ski-filter.on{background:rgba(111,211,245,.14);color:#6fd3f5;border-color:rgba(111,211,245,.4)}
+.sch-note{font-size:11px;color:var(--faint);line-height:1.5;padding:0 4px}
+.sch-note a{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -270,9 +303,10 @@ html,body{background:var(--bg);color:var(--text);font-family:var(--font-b);min-h
   </div>
 
   <div class="tabs" id="tab-bar">
-    <div class="tab active" data-tab="f1"       onclick="switchTab('f1')">Formula 1</div>
+    <div class="tab active" data-tab="f1"       onclick="switchTab('f1')">F1</div>
     <div class="tab"        data-tab="nhl"      onclick="switchTab('nhl')">NHL</div>
     <div class="tab"        data-tab="nfl"      onclick="switchTab('nfl')">NFL</div>
+    <div class="tab"        data-tab="ski"      onclick="switchTab('ski')">Ski</div>
     <div class="tab"        data-tab="news"     onclick="switchTab('news')">News</div>
     <div class="tab"        data-tab="settings" onclick="switchTab('settings')">⚙</div>
   </div>
@@ -288,6 +322,9 @@ html,body{background:var(--bg);color:var(--text);font-family:var(--font-b);min-h
   <div class="panel" id="panel-nfl">
     <div class="loading" id="nfl-loading"><div class="spinner"></div>Loading NFL data...</div>
     <div id="nfl-content" style="display:none;flex-direction:column;gap:16px"></div>
+  </div>
+  <div class="panel" id="panel-ski">
+    <div id="ski-content" style="display:flex;flex-direction:column;gap:12px"></div>
   </div>
   <div class="panel" id="panel-news">
     <div class="loading" id="news-loading"><div class="spinner"></div>Loading stories...</div>
@@ -327,6 +364,7 @@ const ALL_SPORTS = [
   { id:'f1',  label:'Formula 1', desc:'Races, standings & results', emoji:'🏎️', accentVar:'--f1-red' },
   { id:'nhl', label:'NHL',       desc:'Scores, standings & stats',  emoji:'🏒', accentVar:'--nhl-blue' },
   { id:'nfl', label:'NFL',       desc:'Scores & standings',         emoji:'🏈', accentVar:'--nfl-blue' },
+  { id:'ski', label:'Ski',       desc:'FIS World Cup schedule',     emoji:'⛷️', accentVar:'--ski-blue' },
 ];
 
 function loadSportPrefs(){
@@ -405,7 +443,7 @@ function renderSettings(){
   // App info
   html+=`<div class="settings-note" style="text-align:left;padding:0 4px;margin-bottom:-4px;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint)">About</div>`;
   html+=`<div class="settings-info-card">
-    <div class="settings-info-row"><div class="settings-info-label">Data sources</div><div class="settings-info-val">Jolpica · ESPN</div></div>
+    <div class="settings-info-row"><div class="settings-info-label">Data sources</div><div class="settings-info-val">Jolpica · ESPN · FIS calendar</div></div>
     <div class="settings-info-row"><div class="settings-info-label">Last refreshed</div><div class="settings-info-val" id="settings-last-updated">${document.getElementById('last-updated').textContent}</div></div>
   </div>`;
 
@@ -436,6 +474,7 @@ function refreshAll(){
   if(isSportOn('f1'))  reloadF1();
   if(isSportOn('nhl')) reloadNHL();
   if(isSportOn('nfl')) reloadNFL();
+  if(isSportOn('ski')) renderSki();
   reloadNews();
   switchTab(ALL_SPORTS.find(s=>isSportOn(s.id))?.id||'news');
 }
@@ -734,6 +773,9 @@ async function loadF1(){
       </div></div>`;
     }
 
+    // ── 2027 season schedule (filled in after render) ──
+    html+=`<div id="f1-2027" style="display:flex;flex-direction:column;gap:8px"></div>`;
+
     // ── Last race results (if not same as current) ──
     if(lastRace&&(!currentRace||currentRace.round!==lastRace.round)){
       const results=lastRace.Results?.slice(0,5)||[];
@@ -832,6 +874,7 @@ async function loadF1(){
     loading.style.display='none';
     document.getElementById('last-updated').textContent='Updated '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
     loadPodcast('f1');
+    loadF12027(!currentRace&&!nextRace);
   } catch(e){
     loading.style.display='none';
     content.innerHTML=`<div class="error-msg">Couldn't load F1 data. Check your connection and try refreshing.</div><button class="refresh-btn" onclick="reloadF1()">${refreshIcon()} Try again</button>`;
@@ -1700,12 +1743,404 @@ async function openTeamDetail(constructorId, name, teamCol, nationality){
   `;
 }
 
+// ── Schedule helpers ──
+// Convert a wall-clock time at a venue (IANA time zone) into a real Date, so it shows in the viewer's own time zone.
+function zonedDate(day, hm, tz){
+  const guess=new Date(`${day}T${hm}:00Z`);
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(guess).map(x=>[x.type,x.value]));
+  const shown=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);
+  return new Date(guess.getTime()-(shown-guess.getTime()));
+}
+const fmtClock=d=>d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const fmtShortDay=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+function dateBlock(d){return `<div class="sch-date"><div class="sch-day">${d.getDate()}</div><div class="sch-mon">${d.toLocaleDateString('en-US',{month:'short'})}</div></div>`}
+function accordion(label, count, body, open){
+  return `<div><button class="acc-head" aria-expanded="${open}" onclick="toggleAcc(this)">
+    <span class="yesterday-toggle-left"><span class="yesterday-label">${label}</span><span class="yesterday-count">${count}</span></span>
+    <span class="yesterday-chevron">›</span></button>
+    <div class="acc-body"><div class="card" style="margin-top:8px">${body}</div></div></div>`;
+}
+function toggleAcc(btn){
+  const open=btn.getAttribute('aria-expanded')!=='true';
+  btn.setAttribute('aria-expanded',open);
+  if(btn.dataset.month) skiOpen[btn.dataset.month]=open;
+}
+
+// ── F1 2027 ──
+// Built-in copy of the published 2027 calendar and start times (local circuit time).
+// Used until the Jolpica API publishes 2027, then the API takes over automatically.
+// flag | Grand Prix | city | race date | time zone | sprint | qualifying | race
+const F1_2027=`
+🇧🇭|Bahrain|Sakhir|2027-03-14|Asia/Bahrain|15:00|19:00|18:00
+🇸🇦|Saudi Arabian|Jeddah|2027-03-21|Asia/Riyadh||20:00|21:00
+🇦🇺|Australian|Melbourne|2027-04-04|Australia/Melbourne|12:00|16:00|15:00
+🇯🇵|Japanese|Suzuka|2027-04-11|Asia/Tokyo|11:00|15:00|15:00
+🇨🇳|Chinese|Shanghai|2027-04-18|Asia/Shanghai||16:00|15:00
+🇺🇸|Miami|Miami|2027-05-02|America/New_York||16:00|16:00
+🇨🇦|Canadian|Montreal|2027-05-23|America/Toronto|12:00|16:00|15:00
+🇲🇨|Monaco|Monte Carlo|2027-06-06|Europe/Monaco|12:00|16:00|15:00
+🇵🇹|Portuguese|Portimão|2027-06-20|Europe/Lisbon||16:00|15:00
+🇬🇧|British|Silverstone|2027-07-04|Europe/London|12:00|16:00|15:00
+🇦🇹|Austrian|Spielberg|2027-07-11|Europe/Vienna||16:00|15:00
+🇧🇪|Belgian|Spa-Francorchamps|2027-07-25|Europe/Brussels||16:00|15:00
+🇭🇺|Hungarian|Budapest|2027-08-01|Europe/Budapest||16:00|15:00
+🇮🇹|Italian|Monza|2027-09-05|Europe/Rome|12:00|16:00|15:00
+🇪🇸|Spanish|Madrid|2027-09-12|Europe/Madrid||16:00|15:00
+🇦🇿|Azerbaijan|Baku|2027-09-26|Asia/Baku||16:00|15:00
+🇹🇷|Turkish|Istanbul|2027-10-03|Europe/Istanbul||16:00|15:00
+🇸🇬|Singapore|Singapore|2027-10-10|Asia/Singapore||21:00|20:00
+🇺🇸|United States|Austin|2027-10-24|America/Chicago||16:00|15:00
+🇲🇽|Mexico City|Mexico City|2027-10-31|America/Mexico_City||15:00|14:00
+🇧🇷|São Paulo|São Paulo|2027-11-07|America/Sao_Paulo|11:00|15:00|14:00
+🇺🇸|Las Vegas|Las Vegas|2027-11-20|America/Los_Angeles||20:00|20:00
+🇶🇦|Qatar|Lusail|2027-12-05|Asia/Qatar|17:00|21:00|19:00
+🇦🇪|Abu Dhabi|Yas Marina|2027-12-12|Asia/Dubai|14:00|18:00|17:00`.trim().split('\n').map((line,i)=>{
+  const [flg,name,city,day,tz,sprint,quali,race]=line.split('|');
+  // Sprint and qualifying are the day before the race
+  const before=new Date(new Date(day+'T12:00:00Z')-86400000).toISOString().slice(0,10);
+  return {round:i+1,flag:flg,name:name+' Grand Prix',city,
+    race:zonedDate(day,race,tz),quali:zonedDate(before,quali,tz),
+    sprint:sprint?zonedDate(before,sprint,tz):null};
+});
+
+async function loadF12027(offSeason){
+  let races=F1_2027, fromApi=false;
+  try{
+    const data=await (await fetch('https://api.jolpi.ca/ergast/f1/2027.json')).json();
+    const list=data?.MRData?.RaceTable?.Races||[];
+    const dt=s=>s?.date&&s?.time?new Date(s.date+'T'+s.time):null;
+    if(list.length>=20&&list.every(r=>dt(r))){
+      fromApi=true;
+      races=list.map(r=>({round:+r.round,flag:flag(r.Circuit?.Location?.country).trim(),name:r.raceName,
+        city:r.Circuit?.Location?.locality||'',race:dt(r),quali:dt(r.Qualifying),sprint:dt(r.Sprint)}));
+    }
+  } catch(e){}
+  const el=document.getElementById('f1-2027');
+  if(!el) return;
+  const now=Date.now();
+  const next=races.find(r=>r.race.getTime()+3*3600000>now);
+  const when=d=>d?`${fmtShortDay(d)} · ${fmtClock(d)}`:'';
+  const rows=races.map(r=>`<div class="sch-row${r===next?' next':''}${r.race.getTime()+3*3600000<now?' done':''}">
+    ${dateBlock(r.race)}
+    <div class="sch-main">
+      <div class="sch-title">${r.flag} ${r.name}${r.sprint?'<span class="sch-tag sprint">Sprint</span>':''}</div>
+      <div class="sch-sub">Round ${r.round} · ${r.city}</div>
+      <div class="sch-time">Race ${when(r.race)}${r.quali?`<br>Quali ${when(r.quali)}`:''}${r.sprint?`<br>Sprint ${when(r.sprint)}`:''}</div>
+    </div></div>`).join('');
+  let html='';
+  // Off-season: the live API has no "next race" yet, so count down to the 2027 opener
+  if(offSeason&&next){
+    html+=`<div class="section-label">Next Race</div>
+    <div class="card"><div class="countdown-card"><div class="countdown-row">
+      <div><div class="countdown-title">${next.flag} ${next.name}</div><div class="countdown-sub">${next.city} · ${when(next.race)}</div></div>
+      <div style="text-align:right"><div class="countdown-num">${daysUntil(next.race)}</div><div class="countdown-unit">DAYS AWAY</div></div>
+    </div></div></div>`;
+  }
+  html+=accordion('2027 Season Schedule', races.length+' races', rows, false);
+  html+=`<div class="sch-note">Times are shown in your time zone. US viewers: Apple TV.${fromApi?'':' Calendar as of Dec 10, 2026.'}</div>`;
+  el.innerHTML=html;
+}
+
+// ── FIS Skiing 2026-27 ──
+// Hand-compiled schedule (as of Dec 10, 2026). Times are Central European Time (UTC+1), as published.
+// date | sport (A alpine, X cross-country, J ski jumping, N nordic combined) | venue | event | times
+const SKI_RAW=`
+2026-12-11|A|Beaver Creek, USA|Women's Downhill|19:00
+2026-12-12|A|Val d'Isère, France|Men's Giant Slalom|Run 1 10:00,Run 2 13:00
+2026-12-12|A|Beaver Creek, USA|Women's Downhill|19:00
+2026-12-13|A|Val d'Isère, France|Men's Slalom|Run 1 10:00,Run 2 13:00
+2026-12-13|A|Beaver Creek, USA|Women's Super-G|19:00
+2026-12-17|A|Val Gardena, Italy|Men's Downhill|12:00
+2026-12-18|A|Val Gardena, Italy|Men's Super-G|12:00
+2026-12-18|A|St. Moritz, Switzerland|Women's Super-G|10:30
+2026-12-19|A|Val Gardena, Italy|Men's Downhill|12:00
+2026-12-19|A|St. Moritz, Switzerland|Women's Super-G|10:30
+2026-12-20|A|Alta Badia, Italy|Men's Giant Slalom|Run 1 10:30,Run 2 13:30
+2026-12-20|A|St. Moritz, Switzerland|Women's Giant Slalom|Run 1 09:30,Run 2 12:30
+2026-12-21|A|Alta Badia, Italy|Men's Slalom|Run 1 17:45,Run 2 21:00
+2026-12-22|A|Courchevel, France|Women's Slalom|Run 1 17:45,Run 2 20:45
+2026-12-23|A|Madonna di Campiglio, Italy|Men's Slalom|Run 1 17:45,Run 2 21:00
+2026-12-28|A|Bormio, Italy|Men's Downhill|11:30
+2026-12-28|A|Gosau, Austria|Women's Giant Slalom|Run 1 10:00,Run 2 13:00
+2026-12-29|A|Bormio, Italy|Men's Super-G|11:30
+2026-12-29|A|Gosau, Austria|Women's Slalom|Run 1 10:00,Run 2 13:00
+2027-01-02|A|Kranjska Gora, Slovenia|Men's Giant Slalom|Run 1 10:00,Run 2 13:00
+2027-01-03|A|Kranjska Gora, Slovenia|Men's Slalom|Run 1 10:00,Run 2 13:00
+2027-01-04|A|Flachau, Austria|Women's Giant Slalom|Run 1 17:45,Run 2 20:45
+2027-01-05|A|Flachau, Austria|Women's Slalom|Run 1 18:00,Run 2 21:00
+2027-01-09|A|Adelboden, Switzerland|Men's Giant Slalom|Run 1 10:30,Run 2 13:30
+2027-01-09|A|Val di Fassa, Italy|Women's Downhill|11:30
+2027-01-10|A|Adelboden, Switzerland|Men's Slalom|Run 1 10:30,Run 2 13:30
+2027-01-10|A|Val di Fassa, Italy|Women's Super-G|11:30
+2027-01-15|A|Wengen, Switzerland|Men's Super-G|12:30
+2027-01-15|A|Cortina d'Ampezzo, Italy|Women's Downhill|11:00
+2027-01-16|A|Wengen, Switzerland|Men's Downhill|12:30
+2027-01-16|A|Cortina d'Ampezzo, Italy|Women's Downhill|11:00
+2027-01-17|A|Wengen, Switzerland|Men's Slalom|Run 1 10:00,Run 2 13:00
+2027-01-17|A|Cortina d'Ampezzo, Italy|Women's Super-G|11:15
+2027-01-19|A|Kronplatz, Italy|Women's Giant Slalom|Run 1 10:30,Run 2 13:30
+2027-01-22|A|Kitzbühel, Austria|Men's Super-G|11:30
+2027-01-23|A|Kitzbühel, Austria|Men's Downhill|11:30
+2027-01-23|A|Jasná, Slovakia|Women's Giant Slalom|Run 1 10:00,Run 2 13:30
+2027-01-24|A|Kitzbühel, Austria|Men's Slalom|Run 1 10:30,Run 2 13:30
+2027-01-24|A|Jasná, Slovakia|Women's Slalom|Run 1 09:30,Run 2 12:15
+2027-01-26|A|Schladming, Austria|Men's Giant Slalom|Run 1 17:45,Run 2 20:45
+2027-01-27|A|Schladming, Austria|Men's Slalom|Run 1 17:45,Run 2 20:45
+2027-01-29|A|Kranjska Gora, Slovenia|Women's Giant Slalom|Run 1 10:00,Run 2 13:00
+2027-01-30|A|Chamonix, France|Men's Slalom|Run 1 09:30,Run 2 12:30
+2027-01-30|A|Kranjska Gora, Slovenia|Women's Slalom|Run 1 10:30,Run 2 13:30
+2027-02-01|A|Crans-Montana, Switzerland|Team Event|11:15
+2027-02-04|A|Crans-Montana, Switzerland|Women's Super-G|11:15
+2027-02-05|A|Crans-Montana, Switzerland|Men's Super-G|11:15
+2027-02-06|A|Crans-Montana, Switzerland|Women's Downhill|11:15
+2027-02-07|A|Crans-Montana, Switzerland|Men's Downhill|11:15
+2027-02-09|A|Crans-Montana, Switzerland|Women's Team Combined|Run 1 10:00,Run 2 13:30
+2027-02-10|A|Crans-Montana, Switzerland|Men's Team Combined|Run 1 10:00,Run 2 13:30
+2027-02-11|A|Crans-Montana, Switzerland|Women's Giant Slalom|Run 1 10:00,Run 2 13:30
+2027-02-12|A|Crans-Montana, Switzerland|Men's Giant Slalom|Run 1 10:00,Run 2 13:30
+2027-02-13|A|Crans-Montana, Switzerland|Women's Slalom|Run 1 10:00,Run 2 13:30
+2027-02-14|A|Crans-Montana, Switzerland|Men's Slalom|Run 1 10:00,Run 2 13:30
+2027-02-20|A|Garmisch-Partenkirchen, Germany|Men's Downhill|10:30
+2027-02-20|A|Lenzerheide, Switzerland|Women's Super-G|12:00
+2027-02-21|A|Garmisch-Partenkirchen, Germany|Men's Super-G|10:30
+2027-02-21|A|Lenzerheide, Switzerland|Women's Super-G|12:00
+2027-02-27|A|Saalbach, Austria|Men's Downhill|11:30
+2027-02-27|A|Garmisch-Partenkirchen, Germany|Women's Downhill|10:15
+2027-02-28|A|Saalbach, Austria|Men's Super-G|11:30
+2027-02-28|A|Garmisch-Partenkirchen, Germany|Women's Downhill|10:15
+2027-03-06|A|Kvitfjell, Norway|Men's Downhill|11:00
+2027-03-06|A|Soldeu, Andorra|Women's Giant Slalom|Run 1 09:30,Run 2 12:30
+2027-03-07|A|Kvitfjell, Norway|Men's Super-G|11:00
+2027-03-07|A|Soldeu, Andorra|Women's Slalom|Run 1 09:30,Run 2 12:30
+2027-03-12|A|Kvitfjell, Norway|Women's Downhill|11:00
+2027-03-13|A|Åre, Sweden|Men's Giant Slalom|Run 1 09:30,Run 2 13:00
+2027-03-13|A|Kvitfjell, Norway|Women's Super-G|11:00
+2027-03-14|A|Åre, Sweden|Men's Slalom|Run 1 09:30,Run 2 12:30
+2027-03-20|A|Sun Valley, USA|Men's Downhill|18:00
+2027-03-20|A|Sun Valley, USA|Women's Downhill|19:30
+2027-03-21|A|Sun Valley, USA|Men's Super-G|19:30
+2027-03-21|A|Sun Valley, USA|Women's Super-G|18:00
+2027-03-23|A|Sun Valley, USA|Women's Giant Slalom|Run 1 16:30,Run 2 19:00
+2027-03-24|A|Sun Valley, USA|Men's Giant Slalom|Run 1 16:30,Run 2 19:00
+2027-03-25|A|Sun Valley, USA|Men's Slalom|Run 1 17:00,Run 2 20:00
+2027-03-25|A|Sun Valley, USA|Women's Slalom|Run 1 16:00,Run 2 19:00
+2026-12-11|X|Davos, Switzerland|Team Sprint Freestyle|Qual 16:00,Final 18:00|
+2026-12-12|X|Davos, Switzerland|Sprint Freestyle|Qual 14:30,Final 17:00|
+2026-12-13|X|Davos, Switzerland|5 km Freestyle Mass Start|Men 11:00,Women 14:00|
+2027-01-01|X|Les Rousses, France|Sprint Classic|Qual 11:45,Final 14:15|Tour de Ski
+2027-01-02|X|Les Rousses, France|20 km Classic Mass Start|Women 10:15,Men 14:15|Tour de Ski
+2027-01-03|X|Les Rousses, France|15 km Freestyle Pursuit|Women 13:15,Men 15:30|Tour de Ski
+2027-01-05|X|Oberstdorf, Germany|15 km Classic Mass Start|Men 13:15,Women 15:40|Tour de Ski
+2027-01-06|X|Oberstdorf, Germany|5 km Freestyle Mass Start|Women 13:00,Men 15:30|Tour de Ski
+2027-01-08|X|Val di Fiemme, Italy|15 km Skiathlon|Women 13:00,Men 15:30|Tour de Ski
+2027-01-09|X|Val di Fiemme, Italy|Sprint Freestyle|Qual 12:30,Final 15:00|Tour de Ski
+2027-01-10|X|Val di Fiemme, Italy|10 km Freestyle Climb|Men 12:35,Women 15:40|Tour de Ski
+2027-01-22|X|Engadin, Switzerland|Mixed Relay 4 x 5 km|15:15|
+2027-01-23|X|Engadin, Switzerland|Sprint Freestyle|Qual 12:45,Final 15:15|
+2027-01-24|X|Engadin, Switzerland|20 km Freestyle Mass Start|Men 11:30,Women 14:30|
+2027-01-29|X|Toblach, Italy|10 km Freestyle|Men 13:00,Women 14:45|
+2027-01-30|X|Toblach, Italy|Sprint Freestyle|Qual 11:45,Final 14:15|
+2027-01-31|X|Toblach, Italy|20 km Classic Mass Start|Men 10:00,Women 12:00|
+2027-02-12|X|Lahti, Finland|Sprint Classic|Qual 15:30,Final 18:00|
+2027-02-13|X|Lahti, Finland|20 km Skiathlon|Men 11:00,Women 14:00|
+2027-02-14|X|Lahti, Finland|10 km Classic|Women 12:00,Men 14:40|
+2027-02-25|X|Falun, Sweden|Sprint Freestyle|Qual 11:45,Final 14:15|
+2027-02-27|X|Falun, Sweden|20 km Skiathlon|14:00|Men & women over 2 days
+2027-03-02|X|Falun, Sweden|10 km Classic|Men 13:15,Women 15:45|
+2027-03-03|X|Falun, Sweden|Team Sprint Classic|Qual 12:15,Final 14:15|
+2027-03-04|X|Falun, Sweden|4 x 7.5 km Relay||Men & women over 2 days
+2027-03-06|X|Falun, Sweden|50 km Freestyle Mass Start||Men & women over 2 days
+2027-03-13|X|Oslo, Norway|50 km Classic Mass Start||Men & women over 2 days
+2027-03-16|X|Drammen, Norway|Sprint Classic|Qual 13:45,Final 16:15|
+2027-03-19|X|Ulricehamn, Sweden|10 km Freestyle|Men 11:45,Women 14:00|
+2027-03-20|X|Ulricehamn, Sweden|Sprint Freestyle|Qual 10:15,Final 12:45|
+2027-03-21|X|Ulricehamn, Sweden|20 km Classic Mass Start|Men 12:00,Women 14:30|
+2026-12-11|J|Titisee-Neustadt, Germany|Men's Team|16:10|
+2026-12-12|J|Titisee-Neustadt, Germany|Women's Individual|13:00|
+2026-12-12|J|Titisee-Neustadt, Germany|Men's Individual|15:40|
+2026-12-13|J|Titisee-Neustadt, Germany|Women's Individual|13:00|
+2026-12-13|J|Titisee-Neustadt, Germany|Men's Individual|15:30|
+2026-12-19|J|Engelberg, Switzerland|Women's Individual|13:15|
+2026-12-19|J|Engelberg, Switzerland|Men's Individual|16:00|
+2026-12-20|J|Engelberg, Switzerland|Women's Individual|13:30|
+2026-12-20|J|Engelberg, Switzerland|Men's Individual|16:00|
+2026-12-28|J|Oberstdorf, Germany|Women's Individual|15:15|Four Hills Tournament
+2026-12-29|J|Oberstdorf, Germany|Men's Individual|16:30|Four Hills Tournament
+2026-12-31|J|Garmisch-Partenkirchen, Germany|Women's Individual|14:00|Four Hills Tournament
+2027-01-01|J|Garmisch-Partenkirchen, Germany|Men's Individual|16:30|Four Hills Tournament
+2027-01-02|J|Innsbruck, Austria|Women's Individual|15:30|Four Hills Tournament
+2027-01-03|J|Innsbruck, Austria|Men's Individual|16:30|Four Hills Tournament
+2027-01-05|J|Bischofshofen, Austria|Women's Individual|14:15|Four Hills Tournament
+2027-01-06|J|Bischofshofen, Austria|Men's Individual|16:30|Four Hills Tournament
+2027-01-09|J|Ljubno, Slovenia|Women's Individual|14:30|
+2027-01-10|J|Ljubno, Slovenia|Women's Individual|14:30|
+2027-01-15|J|Zhangjiakou, China|Women's Individual|08:30|
+2027-01-16|J|Zhangjiakou, China|Women's Individual|08:30|
+2027-01-16|J|Zakopane, Poland|Men's Team|16:00|
+2027-01-17|J|Zakopane, Poland|Men's Individual|16:00|
+2027-01-19|J|Zao, Japan|Women's Individual|08:15|
+2027-01-20|J|Zao, Japan|Women's Individual|08:15|
+2027-01-22|J|Sapporo, Japan|Women's Individual|08:30|
+2027-01-23|J|Sapporo, Japan|Mixed Team|05:30|
+2027-01-23|J|Sapporo, Japan|Men's Individual|08:15|
+2027-01-24|J|Sapporo, Japan|Men's Individual|03:00|
+2027-01-29|J|Willingen, Germany|Mixed Team|16:10|
+2027-01-30|J|Willingen, Germany|Women's Individual|13:45|
+2027-01-30|J|Willingen, Germany|Men's Individual|16:10|
+2027-01-31|J|Willingen, Germany|Women's Individual|13:15|
+2027-01-31|J|Willingen, Germany|Men's Individual|16:05|
+2027-02-05|J|Lake Placid, USA|Women's Individual||
+2027-02-06|J|Lake Placid, USA|Men's Individual||
+2027-02-07|J|Lake Placid, USA|Mixed Team||
+2027-02-11|J|Lahti, Finland|Women's Individual|15:15|
+2027-02-12|J|Lahti, Finland|Women's Individual|14:50|
+2027-02-13|J|Lahti, Finland|Men's Team|15:05|
+2027-02-14|J|Lahti, Finland|Men's Individual|16:45|
+2027-02-18|J|Vikersund, Norway|Women's Individual (Ski Flying)|15:30|
+2027-02-20|J|Vikersund, Norway|Men's Individual (Ski Flying)|15:30|
+2027-02-20|J|Villach, Austria|Women's Individual||
+2027-02-21|J|Vikersund, Norway|Men's Individual (Ski Flying)|16:15|
+2027-02-21|J|Villach, Austria|Women's Individual||
+2027-02-25|J|Falun, Sweden|Women's Team|17:05|
+2027-02-26|J|Falun, Sweden|Women's Individual|17:00|
+2027-02-27|J|Falun, Sweden|Mixed Team|16:30|
+2027-02-28|J|Falun, Sweden|Men's Individual|16:45|
+2027-03-04|J|Falun, Sweden|Men's Team|17:00|
+2027-03-05|J|Falun, Sweden|Women's Individual|17:15|
+2027-03-06|J|Falun, Sweden|Men's Individual|17:00|
+2027-03-13|J|Oslo, Norway|Men's Individual|15:20|
+2027-03-13|J|Oslo, Norway|Women's Individual|18:30|
+2027-03-14|J|Oslo, Norway|Women's Individual|10:00|
+2027-03-14|J|Oslo, Norway|Men's Individual|15:15|
+2027-03-19|J|Planica, Slovenia|Men's Individual (Ski Flying)|15:00|
+2027-03-20|J|Planica, Slovenia|Men's Team (Ski Flying)|09:45|
+2027-03-20|J|Planica, Slovenia|Women's Individual (Ski Flying)|15:30|
+2027-03-21|J|Planica, Slovenia|Men's Individual (Ski Flying)|10:00|
+2026-12-11|N|Val di Fiemme, Italy|Women's Large Hill + 5 km|Jump 09:00,Ski 14:45
+2026-12-11|N|Val di Fiemme, Italy|Men's Large Hill + 7.5 km|Jump 09:45,Ski 15:30
+2026-12-12|N|Val di Fiemme, Italy|Women's Large Hill + 5 km|Jump 08:30,Ski 13:00
+2026-12-12|N|Val di Fiemme, Italy|Men's Large Hill + 10 km|Jump 09:15,Ski 13:45
+2026-12-13|N|Val di Fiemme, Italy|Mixed Team Large Hill + 15 km|Jump 09:15,Ski 12:30
+2026-12-18|N|Ramsau, Austria|Women's Normal Hill + 5 km|Jump 15:20,Ski 13:00
+2026-12-18|N|Ramsau, Austria|Men's Normal Hill + 10 km|Jump 16:10,Ski 13:45
+2026-12-19|N|Ramsau, Austria|Women's Normal Hill + 5 km|Jump 09:10,Ski 15:30
+2026-12-19|N|Ramsau, Austria|Men's Normal Hill + 10 km|Jump 09:55,Ski 14:45
+2027-01-09|N|Klingenthal, Germany|Women's Large Hill + 5 km|Jump 10:35,Ski 13:00
+2027-01-09|N|Klingenthal, Germany|Men's Large Hill + 10 km|Jump 09:30,Ski 13:30
+2027-01-10|N|Klingenthal, Germany|Women's Large Hill + 5 km|Jump 10:45,Ski 12:20
+2027-01-10|N|Klingenthal, Germany|Men's Large Hill + 10 km|Jump 09:30,Ski 13:00
+2027-01-15|N|Otepää, Estonia|Women's Normal Hill + 5 km|Jump 15:55,Ski 12:45
+2027-01-15|N|Otepää, Estonia|Men's Normal Hill + 10 km|Jump 16:45,Ski 13:30
+2027-01-16|N|Otepää, Estonia|Women's Normal Hill + 5 km|Jump 10:00,Ski 13:25
+2027-01-16|N|Otepää, Estonia|Men's Normal Hill + 10 km|Jump 10:45,Ski 14:00
+2027-01-17|N|Otepää, Estonia|Women's Normal Hill + 5 km|Jump 08:00,Ski 11:10
+2027-01-17|N|Otepää, Estonia|Men's Normal Hill + 7.5 km|Jump 09:00,Ski 12:15
+2027-01-23|N|Schonach, Germany|Women's Normal Hill + 5 km|Jump 11:30,Ski 15:00
+2027-01-23|N|Schonach, Germany|Men's Normal Hill + 10 km|Jump 12:20,Ski 15:30
+2027-01-24|N|Schonach, Germany|Women's Normal Hill + 5 km|Jump 09:40,Ski 15:00
+2027-01-24|N|Schonach, Germany|Men's Normal Hill + 7.5 km|Jump 11:20,Ski 16:00
+2027-01-29|N|Seefeld, Austria|Women's Normal Hill + 5 km|Jump 14:10,Ski 11:30
+2027-01-29|N|Seefeld, Austria|Men's Normal Hill + 10 km|Jump 15:10,Ski 12:15
+2027-01-30|N|Seefeld, Austria|Women's Normal Hill + 5 km|Jump 12:30,Ski 14:45
+2027-01-30|N|Seefeld, Austria|Men's Normal Hill + 7.5 km|Jump 11:15,Ski 15:30
+2027-01-31|N|Seefeld, Austria|Women's Normal Hill + 7.5 km|Jump 11:30,Ski 14:45
+2027-01-31|N|Seefeld, Austria|Men's Normal Hill + 12.5 km|Jump 12:20,Ski 15:30
+2027-02-05|N|Lake Placid, USA|Women's Large Hill + 5 km|
+2027-02-05|N|Lake Placid, USA|Men's Large Hill + 10 km|
+2027-02-06|N|Lake Placid, USA|Women's Large Hill + 5 km|
+2027-02-06|N|Lake Placid, USA|Men's Large Hill + 10 km|
+2027-02-12|N|Lahti, Finland|Women's Large Hill + 5 km|Jump 08:15,Ski 12:10
+2027-02-12|N|Lahti, Finland|Men's Large Hill + 10 km|Jump 09:00,Ski 12:45
+2027-02-13|N|Lahti, Finland|Mixed Team Large Hill + 15 km|Jump 09:00,Ski 12:30
+2027-02-25|N|Falun, Sweden|Women's Normal Hill + 5 km|Jump 13:15,Ski 16:30
+2027-02-26|N|Falun, Sweden|Mixed Team Normal Hill + 5 km|Jump 12:00,Ski 14:45
+2027-02-27|N|Falun, Sweden|Men's Normal Hill + 7.5 km|Jump 12:45,Ski 15:30
+2027-02-28|N|Falun, Sweden|Women's Team Normal Hill + 2 x 4.5 km|Jump 12:45,Ski 15:30
+2027-03-03|N|Falun, Sweden|Women's Large Hill + 5 km|Jump 11:00,Ski 16:00
+2027-03-04|N|Falun, Sweden|Men's Team Large Hill + 2 x 7.5 km|Jump 12:15,Ski 16:00
+2027-03-06|N|Falun, Sweden|Men's Large Hill + 10 km|Jump 10:00,Ski 15:00
+2027-03-12|N|Oslo, Norway|Women's Large Hill + 5 km|Jump 09:50,Ski 13:00
+2027-03-12|N|Oslo, Norway|Men's Large Hill + 7.5 km|Jump 08:45,Ski 13:30
+2027-03-13|N|Oslo, Norway|Women's Large Hill + 5 km|Jump 09:30,Ski 14:00
+2027-03-13|N|Oslo, Norway|Men's Large Hill + 10 km|Jump 08:45,Ski 14:40`;
+const SKI_SPORTS={A:'Alpine',X:'Cross-Country',J:'Ski Jumping',N:'Nordic Combined'};
+const SKI_EVENTS=SKI_RAW.trim().split('\n').map(line=>{
+  const [day,sport,venue,title,times,note]=line.split('|');
+  const slots=(times||'').split(',').filter(Boolean).map(t=>{
+    const m=t.trim().match(/^(.*?)\s*(\d\d:\d\d)$/);
+    return {label:m[1],at:zonedDate(day,m[2],'Etc/GMT-1')};
+  });
+  slots.sort((a,b)=>a.at-b.at);
+  // Group by the viewer's own date (a Japan morning race is the previous evening in the US)
+  const when=slots.length?slots[0].at:new Date(day+'T12:00:00');
+  const last=slots.length?slots[slots.length-1].at:when;
+  return {day,sport,venue,title,slots,note:note||'',when,last};
+}).sort((a,b)=>a.when-b.when);
+
+function skiWatch(e){
+  if(e.sport==='A') return 'Peacock (some races also on NBC / NBCSN)';
+  if(e.venue.endsWith('USA')) return 'Peacock (select events on NBC / NBCSN)';
+  if(e.venue.includes('Falun')) return 'Likely free on YouTube: Ski & Snowboard World Cup';
+  return 'Free on YouTube: Ski & Snowboard World Cup';
+}
+let skiFilter='all';
+const skiOpen={};
+function setSkiFilter(f){ skiFilter=f; renderSki(); }
+function skiIsOver(e){
+  const end=new Date(e.last); 
+  if(e.note.includes('2 days')) end.setDate(end.getDate()+1);
+  if(!e.slots.length) end.setHours(23,59);
+  else end.setHours(end.getHours()+3);
+  return end<Date.now();
+}
+function renderSki(){
+  const el=document.getElementById('ski-content');
+  const upcoming=SKI_EVENTS.filter(e=>!skiIsOver(e)&&(skiFilter==='all'||e.sport===skiFilter));
+  let html='<div class="ski-filters">'+[['all','All'],...Object.entries(SKI_SPORTS)]
+    .map(([k,v])=>`<button class="ski-filter${skiFilter===k?' on':''}" onclick="setSkiFilter('${k}')">${v}</button>`).join('')+'</div>';
+  const months=new Map();
+  upcoming.forEach(e=>{
+    const key=e.when.getFullYear()+'-'+e.when.getMonth();
+    if(!months.has(key)) months.set(key,[]);
+    months.get(key).push(e);
+  });
+  let first=true;
+  months.forEach((list,key)=>{
+    const rows=list.map(e=>{
+      const time=e.slots.length
+        ?e.slots.map(s=>{
+          const other=s.at.toDateString()!==e.when.toDateString()?s.at.toLocaleDateString('en-US',{weekday:'short'})+' ':'';
+          return `${s.label?s.label+' ':''}${other}${fmtClock(s.at)}`;
+        }).join(' · ')
+        :'Time to be announced';
+      const worlds=e.venue.includes('Crans-Montana')||e.venue.includes('Falun');
+      return `<div class="sch-row">${dateBlock(e.when)}
+        <div class="sch-main">
+          <div class="sch-title">${e.title}<span class="sch-tag tag-${e.sport}">${SKI_SPORTS[e.sport]}</span>${worlds?'<span class="sch-tag worlds">Worlds</span>':''}</div>
+          <div class="sch-sub">${e.venue} · ${e.when.toLocaleDateString('en-US',{weekday:'short'})}${e.note?' · '+e.note:''}</div>
+          <div class="sch-time">${time}</div>
+          <div class="sch-watch">📺 ${skiWatch(e)}</div>
+        </div></div>`;
+    }).join('');
+    const label=list[0].when.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+    const open=key in skiOpen?skiOpen[key]:first;
+    html+=accordion(label, list.length+(list.length===1?' event':' events'), rows, open)
+      .replace('<button class="acc-head"',`<button class="acc-head" data-month="${key}"`);
+    first=false;
+  });
+  if(!upcoming.length) html+='<div class="error-msg" style="background:var(--surface2);border-color:var(--border);color:var(--muted)">The 2026-27 season has finished.</div>';
+  html+=`<div class="sch-note">Times are shown in your time zone. Viewing info is for the US. Schedule as of Dec 10, 2026; weather can move or cancel races. Check <a href="https://www.fis-ski.com" target="_blank" rel="noopener">fis-ski.com</a> for changes.</div>`;
+  el.innerHTML=html;
+}
+
 // ── Init ──
 applyTabVisibility();
 if(isSportOn('f1'))  loadF1();
 if(isSportOn('nhl')) loadNHL();
 if(isSportOn('nfl')) loadNFL();
+if(isSportOn('ski')) renderSki();
 loadNews();
+switchTab('f1'); // opens the first enabled sport if F1 is switched off
 </script>
 </body>
 </html>
