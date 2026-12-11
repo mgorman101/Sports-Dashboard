@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="My Sports">
 <title>My Sports</title>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -286,6 +288,23 @@ html,body{background:var(--bg);color:var(--text);font-family:var(--font-b);min-h
 .ski-filter.on{background:rgba(111,211,245,.14);color:#6fd3f5;border-color:rgba(111,211,245,.4)}
 .sch-note{font-size:11px;color:var(--faint);line-height:1.5;padding:0 4px}
 .sch-note a{color:var(--muted)}
+
+/* ── Team logos, pinned team, Next up ── */
+.logo-img{width:48px;height:48px;object-fit:contain}
+.fav-select{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-family:var(--font-b);font-size:13px;max-width:60%}
+#next-up{padding:0 16px 8px}
+#next-up:empty{display:none}
+.nu-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.nu-row{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;background:none;border:0;border-top:1px solid var(--border);color:var(--text);font-family:var(--font-b);text-align:left;cursor:pointer}
+.nu-first{display:flex;align-items:stretch}
+.nu-first .nu-row{border-top:0;flex:1;min-width:0}
+.nu-more{background:none;border:0;border-left:1px solid var(--border);color:var(--muted);width:44px;font-size:18px;cursor:pointer}
+.nu-more[aria-expanded="true"] span{display:inline-block;transform:rotate(90deg)}
+.nu-icon{font-size:18px;width:24px;text-align:center;flex-shrink:0}
+.nu-main{flex:1;min-width:0}
+.nu-title{display:block;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nu-when{display:block;font-family:var(--font-m);font-size:11px;color:var(--muted);margin-top:2px}
+.nu-when.live{color:#ff5a54}
 </style>
 </head>
 <body>
@@ -302,6 +321,7 @@ html,body{background:var(--bg);color:var(--text);font-family:var(--font-b);min-h
     </div>
   </div>
 
+  <div id="next-up"></div>
   <div class="tabs" id="tab-bar">
     <div class="tab active" data-tab="f1"       onclick="switchTab('f1')">F1</div>
     <div class="tab"        data-tab="nhl"      onclick="switchTab('nhl')">NHL</div>
@@ -440,6 +460,16 @@ function renderSettings(){
   });
   html+=`</div>`;
 
+  // Favorite NHL team
+  if(isSportOn('nhl')){
+    html+=`<div class="settings-info-card"><div class="settings-info-row">
+      <label class="settings-info-label" for="fav-nhl">Pinned NHL team</label>
+      <select id="fav-nhl" class="fav-select" onchange="setFavNHL(this.value)">
+        <option value="">None</option>
+        ${Object.entries(NHL_TEAMS).map(([k,v])=>`<option value="${k}"${favNHL()===k?' selected':''}>${v}</option>`).join('')}
+      </select></div></div>`;
+  }
+
   // App info
   html+=`<div class="settings-note" style="text-align:left;padding:0 4px;margin-bottom:-4px;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint)">About</div>`;
   html+=`<div class="settings-info-card">
@@ -457,6 +487,7 @@ function toggleSport(id, enabled){
   sportPrefs[id]=enabled;
   saveSportPrefs(sportPrefs);
   applyTabVisibility();
+  renderNextUp();
   // If we just disabled the current tab, move to first available
   const activeTab=document.querySelector('.tab.active');
   if(activeTab&&activeTab.dataset.tab===id&&!enabled){
@@ -476,6 +507,7 @@ function refreshAll(){
   if(isSportOn('nfl')) reloadNFL();
   if(isSportOn('ski')) renderSki();
   reloadNews();
+  renderNextUp();
   switchTab(ALL_SPORTS.find(s=>isSportOn(s.id))?.id||'news');
 }
 
@@ -947,11 +979,13 @@ async function loadNHL(){
     );
 
     let html='';
+    const fav=favNHL();
+    let favCard='', otherCards='';
+    let gamesLabel="Today's Games";
 
     if(games.length){
       // Determine smart label: check the date of the first game vs today/tomorrow
       const firstGameDate=scoreData?.events?.[0]?.competitions?.[0]?.date;
-      let gamesLabel="Today's Games";
       if(firstGameDate){
         const gameDay=new Date(firstGameDate);
         const now2=new Date();
@@ -961,7 +995,6 @@ async function loadNHL(){
         else if(gameDay.toDateString()===tomorrowStr) gamesLabel="Tomorrow's Games";
         else gamesLabel=`Games · ${gameDay.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}`;
       }
-      html+=`<div class="section-label">${gamesLabel}</div>`;
       games.forEach((g,gi)=>{
         const comp=g.competitions?.[0];
         const home=comp?.competitors?.find(c=>c.homeAway==='home');
@@ -994,11 +1027,11 @@ async function loadNHL(){
         const ppHtml=ppActive
           ?`<span class="pp-badge">⚡ ${ppTeamAbbr} Power Play${ppClock?' · '+ppClock:''}</span>`:'';
 
-        html+=`<div class="card"><div class="card-inner">
+        const card=`<div class="card"><div class="card-inner">
           <div class="game-status-row" style="gap:6px;flex-wrap:wrap">${badge}${ppHtml}</div>
           <div class="matchup">
             <div class="team-block">
-              <div class="team-logo" style="background:${awayColor}">${awayAbbr}</div>
+              ${nhlLogo(away?.team)}
               <div class="team-name">${away?.team?.shortDisplayName||awayAbbr}</div>
             </div>
             <div class="score-area">
@@ -1007,7 +1040,7 @@ async function loadNHL(){
               <div class="score-num">${homeScore}</div>
             </div>
             <div class="team-block">
-              <div class="team-logo" style="background:${homeColor}">${homeAbbr}</div>
+              ${nhlLogo(home?.team)}
               <div class="team-name">${home?.team?.shortDisplayName||homeAbbr}</div>
             </div>
           </div>
@@ -1021,9 +1054,18 @@ async function loadNHL(){
             <div class="stat-col"><div class="stat-val">${homeSOG}</div><div class="stat-label">${homeAbbr} SOG</div></div>
           </div>`:''}
         </div></div>`;
+        if(fav&&(homeAbbr===fav||awayAbbr===fav)) favCard=card;
+        else otherCards+=card;
       });
     } else {
-      html+=`<div class="card"><div class="card-inner" style="text-align:center;color:var(--muted);font-size:14px;padding:20px 16px">No games scheduled today</div></div>`;
+      otherCards=`<div class="card"><div class="card-inner" style="text-align:center;color:var(--muted);font-size:14px;padding:20px 16px">No games scheduled today</div></div>`;
+    }
+
+    // Favorite team first: today's game if there is one, otherwise the next game
+    if(fav) html+=await renderFavorite(fav, favCard);
+    if(otherCards){
+      if(games.length) html+=`<div class="section-label">${gamesLabel}</div>`;
+      html+=otherCards;
     }
 
     const allTeams=standGroups.flatMap(g=>g.standings?.entries||[])
@@ -1256,7 +1298,7 @@ function reloadNews(){document.getElementById('news-loading').style.display='fle
 // ── Previous Games (last 7 days) ──
 function dateStr(daysAgo){
   const d=new Date(); d.setDate(d.getDate()-daysAgo);
-  return d.toISOString().slice(0,10).replace(/-/g,'');
+  return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
 }
 
 async function loadPreviousNHL(){
@@ -1343,9 +1385,9 @@ function renderNHLGameCard(g){
   return `<div class="card"><div class="card-inner">
     <div class="game-status-row"><span class="badge badge-final">Final</span></div>
     <div class="matchup">
-      <div class="team-block"><div class="team-logo" style="background:${awayColor}">${awayAbbr}</div><div class="team-name">${away?.team?.shortDisplayName||awayAbbr}</div></div>
+      <div class="team-block">${nhlLogo(away?.team)}<div class="team-name">${away?.team?.shortDisplayName||awayAbbr}</div></div>
       <div class="score-area"><div class="score-num">${awayScore}</div><div class="score-sep">–</div><div class="score-num">${homeScore}</div></div>
-      <div class="team-block"><div class="team-logo" style="background:${homeColor}">${homeAbbr}</div><div class="team-name">${home?.team?.shortDisplayName||homeAbbr}</div></div>
+      <div class="team-block">${nhlLogo(home?.team)}<div class="team-name">${home?.team?.shortDisplayName||homeAbbr}</div></div>
     </div>
     <div class="game-detail">${detail}</div>
   </div></div>`;
@@ -1815,6 +1857,7 @@ async function loadF12027(offSeason){
         city:r.Circuit?.Location?.locality||'',race:dt(r),quali:dt(r.Qualifying),sprint:dt(r.Sprint)}));
     }
   } catch(e){}
+  f1Races=races;
   const el=document.getElementById('f1-2027');
   if(!el) return;
   const now=Date.now();
@@ -2133,6 +2176,131 @@ function renderSki(){
   el.innerHTML=html;
 }
 
+// ── NHL logos and pinned team ──
+const NHL_TEAMS={ANA:'Ducks',BOS:'Bruins',BUF:'Sabres',CGY:'Flames',CAR:'Hurricanes',CHI:'Blackhawks',COL:'Avalanche',CBJ:'Blue Jackets',DAL:'Stars',DET:'Red Wings',EDM:'Oilers',FLA:'Panthers',LA:'Kings',MIN:'Wild',MTL:'Canadiens',NSH:'Predators',NJ:'Devils',NYI:'Islanders',NYR:'Rangers',OTT:'Senators',PHI:'Flyers',PIT:'Penguins',SJ:'Sharks',SEA:'Kraken',STL:'Blues',TB:'Lightning',TOR:'Maple Leafs',UTAH:'Mammoth',VAN:'Canucks',VGK:'Golden Knights',WSH:'Capitals',WPG:'Jets'};
+function favNHL(){ try{ const v=localStorage.getItem('favNHL'); return v===null?'PHI':v; } catch(e){ return 'PHI'; } }
+function setFavNHL(v){ try{ localStorage.setItem('favNHL',v); } catch(e){} reloadNHL(); renderNextUp(); }
+
+// ESPN's "500-dark" logos are the versions drawn for dark backgrounds.
+// If an image fails to load, fall back to the old colored circle with the abbreviation.
+function nhlLogo(team){
+  const ab=team?.abbreviation||'';
+  const color=NHL_COLORS[ab]||'#333';
+  return `<img class="logo-img" src="https://a.espncdn.com/i/teamlogos/nhl/500-dark/${ab.toLowerCase()}.png" alt="${ab}" data-ab="${ab}" data-color="${color}" onerror="logoFallback(this)">`;
+}
+function logoFallback(img){
+  const d=document.createElement('div');
+  d.className='team-logo'; d.style.background=img.dataset.color; d.textContent=img.dataset.ab;
+  img.replaceWith(d);
+}
+
+async function teamSchedule(ab){
+  try{
+    const d=await (await fetch(`https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/teams/${ab.toLowerCase()}/schedule`)).json();
+    return (d.events||[]).map(e=>{
+      const c=e.competitions?.[0]||{};
+      const me=c.competitors?.find(x=>x.team?.abbreviation===ab);
+      const opp=c.competitors?.find(x=>x.team?.abbreviation!==ab);
+      return {at:new Date(e.date),state:c.status?.type?.state,me,opp,
+        tv:(c.broadcasts||[]).map(b=>b.media?.shortName).filter(Boolean).join(', ')};
+    }).filter(g=>g.me&&g.opp).sort((a,b)=>a.at-b.at);
+  } catch(e){ return []; }
+}
+const scoreOf=c=>c?.score?.displayValue??c?.score??'';
+
+async function renderFavorite(ab, todayCard){
+  const games=await teamSchedule(ab);
+  const last=[...games].reverse().find(g=>g.state==='post');
+  const next=games.find(g=>g.state==='pre'&&g.at>Date.now()-3600000);
+  let lastLine='';
+  if(last){
+    const mine=+scoreOf(last.me), theirs=+scoreOf(last.opp);
+    lastLine=`Last game: ${mine>theirs?'Won':'Lost'} ${mine}–${theirs} ${last.me.homeAway==='home'?'vs':'at'} ${last.opp.team.abbreviation}`;
+  }
+  let card=todayCard;
+  if(!card&&next){
+    const home=next.me.homeAway==='home';
+    const [left,right]=home?[next.opp,next.me]:[next.me,next.opp];
+    const block=c=>`<div class="team-block">${nhlLogo(c.team)}<div class="team-name">${c.team.shortDisplayName||c.team.abbreviation}</div></div>`;
+    card=`<div class="card"><div class="card-inner">
+      <div class="game-status-row"><span class="badge badge-upcoming">Next game</span></div>
+      <div class="matchup">${block(left)}<div class="score-area"><div class="score-sep">${'@'}</div></div>${block(right)}</div>
+      <div class="game-detail">${whenLabel(next.at)}${next.tv?' · '+next.tv:''}</div>
+    </div></div>`;
+  }
+  if(!card&&!lastLine) return '';
+  return `<div class="section-label">${NHL_TEAMS[ab]||ab}</div>${card||''}${lastLine?`<div class="sch-note">${lastLine}</div>`:''}`;
+}
+
+// ── Next up (all sports) ──
+let f1Races=F1_2027;
+function whenLabel(d){
+  const now=new Date();
+  const tomorrow=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  const day=d.toDateString()===now.toDateString()?'Today'
+    :d.toDateString()===tomorrow.toDateString()?'Tomorrow':fmtShortDay(d);
+  return `${day} · ${fmtClock(d)}`;
+}
+function nextF1(){
+  const now=Date.now();
+  const all=f1Races.flatMap(r=>[['Sprint',r.sprint,1],['Qualifying',r.quali,1],['Race',r.race,2]]
+    .filter(s=>s[1]&&s[1].getTime()+s[2]*3600000>now)
+    .map(([label,at])=>({at,title:`${r.name} · ${label}`})));
+  return all.sort((a,b)=>a.at-b.at)[0];
+}
+function nextSki(){
+  const list=SKI_EVENTS.filter(e=>!skiIsOver(e)).map(e=>{
+    const tba=!e.slots.length; // no published start time
+    const slot=e.slots.find(s=>s.at.getTime()>Date.now());
+    if(!tba&&!slot) return null; // already under way or finished
+    return {at:tba?e.when:slot.at,tba,title:`${e.title} · ${e.venue.split(',')[0]}`};
+  }).filter(Boolean);
+  return list.sort((a,b)=>a.at-b.at)[0];
+}
+function nextFromScoreboard(data){
+  const g=(data?.events||[]).filter(e=>e.competitions?.[0]?.status?.type?.state!=='post')
+    .sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
+  if(!g) return null;
+  return {at:new Date(g.date),title:g.shortName,live:g.competitions[0].status.type.state==='in'};
+}
+async function nextNHL(){
+  const ab=favNHL();
+  if(ab){
+    const g=(await teamSchedule(ab)).find(x=>x.state!=='post'&&x.at.getTime()+4*3600000>Date.now());
+    if(g) return {at:g.at,live:g.state==='in',title:`${NHL_TEAMS[ab]||ab} ${g.me.homeAway==='home'?'vs':'at'} ${g.opp.team.shortDisplayName||g.opp.team.abbreviation}`};
+  }
+  return nextFromScoreboard(await (await fetch('https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard')).json());
+}
+async function nextNFL(){
+  return nextFromScoreboard(await (await fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard')).json());
+}
+
+let nextUpOpen=false, nextUpRun=0;
+async function renderNextUp(){
+  const run=++nextUpRun;
+  const sources={f1:nextF1,nhl:nextNHL,nfl:nextNFL,ski:nextSki};
+  const found=await Promise.all(ALL_SPORTS.filter(s=>isSportOn(s.id)&&sources[s.id]).map(async s=>{
+    try{ const n=await sources[s.id](); return n?{...n,sport:s}:null; } catch(e){ return null; }
+  }));
+  if(run!==nextUpRun) return; // a newer refresh has started
+  const items=found.filter(Boolean).sort((a,b)=>(b.live?1:0)-(a.live?1:0)||a.at-b.at);
+  const el=document.getElementById('next-up');
+  if(!items.length){ el.innerHTML=''; return; }
+  const row=n=>{
+    const when=n.live?'Live now':n.tba?fmtShortDay(n.at)+' · time TBA':n.at<Date.now()?'Started '+fmtClock(n.at):whenLabel(n.at);
+    return `<button class="nu-row" onclick="switchTab('${n.sport.id}')"><span class="nu-icon">${n.sport.emoji}</span>
+      <span class="nu-main"><span class="nu-title">${n.title}</span><span class="nu-when${n.live?' live':''}">${when}</span></span></button>`;
+  };
+  el.innerHTML=`<div class="section-label" style="margin-bottom:6px">Next up</div><div class="nu-card">
+    <div class="nu-first">${row(items[0])}${items.length>1?`<button class="nu-more" aria-label="Show all sports" aria-expanded="${nextUpOpen}" onclick="toggleNextUp(this)"><span>›</span></button>`:''}</div>
+    <div id="nu-rest" style="display:${nextUpOpen?'block':'none'}">${items.slice(1).map(row).join('')}</div></div>`;
+}
+function toggleNextUp(btn){
+  nextUpOpen=!nextUpOpen;
+  btn.setAttribute('aria-expanded',nextUpOpen);
+  document.getElementById('nu-rest').style.display=nextUpOpen?'block':'none';
+}
+
 // ── Init ──
 applyTabVisibility();
 if(isSportOn('f1'))  loadF1();
@@ -2141,6 +2309,8 @@ if(isSportOn('nfl')) loadNFL();
 if(isSportOn('ski')) renderSki();
 loadNews();
 switchTab('f1'); // opens the first enabled sport if F1 is switched off
+renderNextUp();
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) renderNextUp(); });
 </script>
 </body>
 </html>
