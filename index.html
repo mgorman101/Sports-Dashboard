@@ -470,6 +470,16 @@ function renderSettings(){
       </select></div></div>`;
   }
 
+  // Favorite NFL team
+  if(isSportOn('nfl')){
+    html+=`<div class="settings-info-card"><div class="settings-info-row">
+      <label class="settings-info-label" for="fav-nfl">Pinned NFL team</label>
+      <select id="fav-nfl" class="fav-select" onchange="setFavNFL(this.value)">
+        <option value="">None</option>
+        ${Object.entries(NFL_TEAMS).map(([k,v])=>`<option value="${k}"${favNFL()===k?' selected':''}>${v}</option>`).join('')}
+      </select></div></div>`;
+  }
+
   // App info
   html+=`<div class="settings-note" style="text-align:left;padding:0 4px;margin-bottom:-4px;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint)">About</div>`;
   html+=`<div class="settings-info-card">
@@ -980,7 +990,7 @@ async function loadNHL(){
 
     let html='';
     const fav=favNHL();
-    let favCard='', otherCards='';
+    let favCard='', favState='', otherCards='';
     let gamesLabel="Today's Games";
 
     if(games.length){
@@ -1054,7 +1064,7 @@ async function loadNHL(){
             <div class="stat-col"><div class="stat-val">${homeSOG}</div><div class="stat-label">${homeAbbr} SOG</div></div>
           </div>`:''}
         </div></div>`;
-        if(fav&&(homeAbbr===fav||awayAbbr===fav)) favCard=card;
+        if(fav&&(homeAbbr===fav||awayAbbr===fav)){ favCard=card; favState=status?.state; }
         else otherCards+=card;
       });
     } else {
@@ -1062,7 +1072,7 @@ async function loadNHL(){
     }
 
     // Favorite team first: today's game if there is one, otherwise the next game
-    if(fav) html+=await renderFavorite(fav, favCard);
+    if(fav) html+=await renderFavorite('nhl', fav, favCard, favState);
     if(otherCards){
       if(games.length) html+=`<div class="section-label">${gamesLabel}</div>`;
       html+=otherCards;
@@ -1125,17 +1135,19 @@ async function loadNFL(){
     const standGroups=standData?.children||[];
 
     let html='';
+    const fav=favNFL();
+    let favCard='', favState='', weekLabel='', otherCards='';
 
     // Season info
     const season=scoreData?.season;
     const week=scoreData?.week;
     if(season||week){
       const label=season?.type===3?`Playoffs`:(week?`Week ${week.number}`:'');
-      if(label) html+=`<div class="section-label">${season?.year||''} Season · ${label}</div>`;
+      if(label) weekLabel=`${season?.year||''} Season · ${label}`;
     }
 
     if(games.length){
-      if(!season&&!week) html+=`<div class="section-label">Games</div>`;
+      if(!season&&!week) weekLabel='Games';
       games.forEach(g=>{
         const comp=g.competitions?.[0];
         const home=comp?.competitors?.find(c=>c.homeAway==='home');
@@ -1160,11 +1172,11 @@ async function loadNFL(){
           badge=`<span class="badge badge-upcoming" style="font-size:9px">${t}</span>`;
         }
 
-        html+=`<div class="card"><div class="card-inner">
+        const card=`<div class="card"><div class="card-inner">
           <div class="game-status-row">${badge}</div>
           <div class="matchup">
             <div class="team-block">
-              <div class="team-logo" style="background:${awayColor}">${awayAbbr}</div>
+              ${nflLogo(away?.team)}
               <div class="team-name">${away?.team?.shortDisplayName||awayAbbr}</div>
             </div>
             <div class="score-area">
@@ -1173,16 +1185,23 @@ async function loadNFL(){
               <div class="score-num">${homeScore}</div>
             </div>
             <div class="team-block">
-              <div class="team-logo" style="background:${homeColor}">${homeAbbr}</div>
+              ${nflLogo(home?.team)}
               <div class="team-name">${home?.team?.shortDisplayName||homeAbbr}</div>
             </div>
           </div>
           ${detail?`<div class="game-detail">${detail}</div>`:''}
         </div></div>`;
+        if(fav&&(homeAbbr===fav||awayAbbr===fav)){ favCard=card; favState=status?.state; }
+        else otherCards+=card;
       });
     } else {
-      html+=`<div class="card"><div class="card-inner" style="text-align:center;color:var(--muted);font-size:14px;padding:20px 16px">No games this week — check back during the season</div></div>`;
+      otherCards=`<div class="card"><div class="card-inner" style="text-align:center;color:var(--muted);font-size:14px;padding:20px 16px">No games this week — check back during the season</div></div>`;
     }
+
+    // Favorite team first: this week's game if there is one, otherwise the next game
+    if(fav) html+=await renderFavorite('nfl', fav, favCard, favState);
+    if(weekLabel) html+=`<div class="section-label">${weekLabel}</div>`;
+    html+=otherCards;
 
     // Standings by division
     standGroups.forEach(conf=>{
@@ -1407,9 +1426,9 @@ function renderNFLGameCard(g){
   return `<div class="card"><div class="card-inner">
     <div class="game-status-row"><span class="badge badge-final">Final</span></div>
     <div class="matchup">
-      <div class="team-block"><div class="team-logo" style="background:${awayColor}">${awayAbbr}</div><div class="team-name">${away?.team?.shortDisplayName||awayAbbr}</div></div>
+      <div class="team-block">${nflLogo(away?.team)}<div class="team-name">${away?.team?.shortDisplayName||awayAbbr}</div></div>
       <div class="score-area"><div class="nfl-score-num">${awayScore}</div><div class="score-sep">–</div><div class="nfl-score-num">${homeScore}</div></div>
-      <div class="team-block"><div class="team-logo" style="background:${homeColor}">${homeAbbr}</div><div class="team-name">${home?.team?.shortDisplayName||homeAbbr}</div></div>
+      <div class="team-block">${nflLogo(home?.team)}<div class="team-name">${home?.team?.shortDisplayName||homeAbbr}</div></div>
     </div>
     <div class="game-detail">${detail}</div>
   </div></div>`;
@@ -2181,6 +2200,11 @@ const NHL_TEAMS={ANA:'Ducks',BOS:'Bruins',BUF:'Sabres',CGY:'Flames',CAR:'Hurrica
 function favNHL(){ try{ const v=localStorage.getItem('favNHL'); return v===null?'PHI':v; } catch(e){ return 'PHI'; } }
 function setFavNHL(v){ try{ localStorage.setItem('favNHL',v); } catch(e){} reloadNHL(); renderNextUp(); }
 
+const NFL_TEAMS={ARI:'Cardinals',ATL:'Falcons',BAL:'Ravens',BUF:'Bills',CAR:'Panthers',CHI:'Bears',CIN:'Bengals',CLE:'Browns',DAL:'Cowboys',DEN:'Broncos',DET:'Lions',GB:'Packers',HOU:'Texans',IND:'Colts',JAX:'Jaguars',KC:'Chiefs',LV:'Raiders',LAC:'Chargers',LAR:'Rams',MIA:'Dolphins',MIN:'Vikings',NE:'Patriots',NO:'Saints',NYG:'Giants',NYJ:'Jets',PHI:'Eagles',PIT:'Steelers',SF:'49ers',SEA:'Seahawks',TB:'Buccaneers',TEN:'Titans',WSH:'Commanders'};
+function favNFL(){ try{ const v=localStorage.getItem('favNFL'); return v===null?'PHI':v; } catch(e){ return 'PHI'; } }
+function setFavNFL(v){ try{ localStorage.setItem('favNFL',v); } catch(e){} reloadNFL(); renderNextUp(); }
+const PIN={nhl:{path:'hockey/nhl',names:NHL_TEAMS,logo:t=>nhlLogo(t)},nfl:{path:'football/nfl',names:NFL_TEAMS,logo:t=>nflLogo(t)}};
+
 // ESPN's "500-dark" logos are the versions drawn for dark backgrounds.
 // If an image fails to load, fall back to the old colored circle with the abbreviation.
 function nhlLogo(team){
@@ -2188,48 +2212,55 @@ function nhlLogo(team){
   const color=NHL_COLORS[ab]||'#333';
   return `<img class="logo-img" src="https://a.espncdn.com/i/teamlogos/nhl/500-dark/${ab.toLowerCase()}.png" alt="${ab}" data-ab="${ab}" data-color="${color}" onerror="logoFallback(this)">`;
 }
+function nflLogo(team){
+  const ab=team?.abbreviation||'';
+  const color=NFL_COLORS[ab]||'#333';
+  return `<img class="logo-img" src="https://a.espncdn.com/i/teamlogos/nfl/500-dark/${ab.toLowerCase()}.png" alt="${ab}" data-ab="${ab}" data-color="${color}" onerror="logoFallback(this)">`;
+}
 function logoFallback(img){
   const d=document.createElement('div');
   d.className='team-logo'; d.style.background=img.dataset.color; d.textContent=img.dataset.ab;
   img.replaceWith(d);
 }
 
-async function teamSchedule(ab){
+async function teamSchedule(sport,ab){
   try{
-    const d=await (await fetch(`https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/teams/${ab.toLowerCase()}/schedule`)).json();
+    const d=await (await fetch(`https://site.api.espn.com/apis/site/v2/sports/${PIN[sport].path}/teams/${ab.toLowerCase()}/schedule`)).json();
     return (d.events||[]).map(e=>{
       const c=e.competitions?.[0]||{};
       const me=c.competitors?.find(x=>x.team?.abbreviation===ab);
       const opp=c.competitors?.find(x=>x.team?.abbreviation!==ab);
-      return {at:new Date(e.date),state:c.status?.type?.state,me,opp,
+      return {at:new Date(e.date),tba:e.timeValid===false,state:c.status?.type?.state,me,opp,
         tv:(c.broadcasts||[]).map(b=>b.media?.shortName).filter(Boolean).join(', ')};
     }).filter(g=>g.me&&g.opp).sort((a,b)=>a.at-b.at);
   } catch(e){ return []; }
 }
 const scoreOf=c=>c?.score?.displayValue??c?.score??'';
 
-async function renderFavorite(ab, todayCard){
-  const games=await teamSchedule(ab);
+async function renderFavorite(sport, ab, todayCard, todayState){
+  const games=await teamSchedule(sport,ab);
   const last=[...games].reverse().find(g=>g.state==='post');
   const next=games.find(g=>g.state==='pre'&&g.at>Date.now()-3600000);
   let lastLine='';
   if(last){
     const mine=+scoreOf(last.me), theirs=+scoreOf(last.opp);
-    lastLine=`Last game: ${mine>theirs?'Won':'Lost'} ${mine}–${theirs} ${last.me.homeAway==='home'?'vs':'at'} ${last.opp.team.abbreviation}`;
+    lastLine=`Last game: ${mine>theirs?'Won':mine<theirs?'Lost':'Tied'} ${mine}–${theirs} ${last.me.homeAway==='home'?'vs':'at'} ${last.opp.team.abbreviation}`;
   }
   let card=todayCard;
   if(!card&&next){
     const home=next.me.homeAway==='home';
     const [left,right]=home?[next.opp,next.me]:[next.me,next.opp];
-    const block=c=>`<div class="team-block">${nhlLogo(c.team)}<div class="team-name">${c.team.shortDisplayName||c.team.abbreviation}</div></div>`;
+    const block=c=>`<div class="team-block">${PIN[sport].logo(c.team)}<div class="team-name">${c.team.shortDisplayName||c.team.abbreviation}</div></div>`;
     card=`<div class="card"><div class="card-inner">
       <div class="game-status-row"><span class="badge badge-upcoming">Next game</span></div>
       <div class="matchup">${block(left)}<div class="score-area"><div class="score-sep">${'@'}</div></div>${block(right)}</div>
-      <div class="game-detail">${whenLabel(next.at)}${next.tv?' · '+next.tv:''}</div>
+      <div class="game-detail">${next.tba?fmtShortDay(next.at)+' · time TBA':whenLabel(next.at)}${next.tv?' · '+next.tv:''}</div>
     </div></div>`;
   }
+  // If the card already shows a final score, point ahead instead of repeating it
+  if(todayCard&&todayState==='post') lastLine=next?`Next game: ${next.tba?fmtShortDay(next.at):whenLabel(next.at)} ${next.me.homeAway==='home'?'vs':'at'} ${next.opp.team.abbreviation}`:'';
   if(!card&&!lastLine) return '';
-  return `<div class="section-label">${NHL_TEAMS[ab]||ab}</div>${card||''}${lastLine?`<div class="sch-note">${lastLine}</div>`:''}`;
+  return `<div class="section-label">${PIN[sport].names[ab]||ab}</div>${card||''}${lastLine?`<div class="sch-note">${lastLine}</div>`:''}`;
 }
 
 // ── Next up (all sports) ──
@@ -2266,12 +2297,17 @@ function nextFromScoreboard(data){
 async function nextNHL(){
   const ab=favNHL();
   if(ab){
-    const g=(await teamSchedule(ab)).find(x=>x.state!=='post'&&x.at.getTime()+4*3600000>Date.now());
+    const g=(await teamSchedule('nhl',ab)).find(x=>x.state!=='post'&&x.at.getTime()+4*3600000>Date.now());
     if(g) return {at:g.at,live:g.state==='in',title:`${NHL_TEAMS[ab]||ab} ${g.me.homeAway==='home'?'vs':'at'} ${g.opp.team.shortDisplayName||g.opp.team.abbreviation}`};
   }
   return nextFromScoreboard(await (await fetch('https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard')).json());
 }
 async function nextNFL(){
+  const ab=favNFL();
+  if(ab){
+    const g=(await teamSchedule('nfl',ab)).find(x=>x.state!=='post'&&x.at.getTime()+4*3600000>Date.now());
+    if(g) return {at:g.at,tba:g.tba,live:g.state==='in',title:`${NFL_TEAMS[ab]||ab} ${g.me.homeAway==='home'?'vs':'at'} ${g.opp.team.shortDisplayName||g.opp.team.abbreviation}`};
+  }
   return nextFromScoreboard(await (await fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard')).json());
 }
 
